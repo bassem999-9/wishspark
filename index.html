@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WishSpark: Create Your 2027 New Year Card</title>
+<meta name="description" content="Make a free 2027 New Year card with your name and share it with friends.">
+<meta property="og:title" content="You got a 2027 wish 🎉">
+<meta property="og:description" content="Open it, then make your own">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+
+<!-- [1] PASTE Popunder code here (optional) -->
+
+<style>
+*{box-sizing:border-box;margin:0}
+body{font-family:Nunito,sans-serif;background:#1b1340;color:#f7f3ff;text-align:center;line-height:1.7}
+main{max-width:520px;margin:auto;padding:16px}
+h1{font:400 2.3rem/1.3 "Lilita One",sans-serif;color:#ffd166}
+.count{display:flex;gap:8px;justify-content:center;margin:14px 0}
+.count div{flex:1;background:#2b2060;border-radius:14px;padding:8px}
+.count b{display:block;font:400 2rem "Lilita One",sans-serif}
+input,button,.btn{width:100%;font:800 1.1rem Nunito,sans-serif;border:0;border-radius:12px;padding:14px;margin-top:10px;display:block;text-decoration:none;text-align:center}
+input{background:#fff;color:#1b1340}
+button,.btn{background:#ff5d73;color:#1b1340;cursor:pointer}
+.wa{background:#4be38a}.alt{background:#ffd166}
+input:focus,button:focus,.btn:focus{outline:3px solid #7ee0ff}
+.gift{background:linear-gradient(90deg,#ffd166,#ff5d73,#ffd166);background-size:200%;animation:shine 3s linear infinite;box-shadow:0 0 24px #ffd16688;font-size:1.3rem}
+@keyframes shine{to{background-position:200%}}
+@media(prefers-reduced-motion:reduce){.gift{animation:none}}
+#luck{font-size:1.25rem;color:#ffd166;margin-top:10px;min-height:2em}
+canvas{width:100%;border-radius:20px;margin-top:16px}
+.ad{display:flex;justify-content:center;align-items:center;margin:18px 0;min-height:60px;overflow:hidden}
+.ad:empty{border:2px dashed #6a5bb0;border-radius:12px}
+.ad:empty::before{content:"Ad space";color:#a99de0}
+small{display:block;color:#bdb3e8;margin:20px 0}
+</style>
+</head>
+<body>
+<main>
+  <div class="ad"><!-- [2] Banner 320x50 --></div>
+
+  <h1 id="title">WishSpark: your 2027 card</h1>
+  <div class="count" id="count">
+    <div><b id="d">0</b>days</div><div><b id="h">0</b>hours</div><div><b id="m">0</b>min</div><div><b id="s">0</b>sec</div>
+  </div>
+
+  <button id="gift" class="gift">🎁 Open your 2027 surprise</button>
+  <p id="luck" aria-live="polite"></p>
+
+  <input id="name" maxlength="22" placeholder="Type your name" aria-label="Your name">
+  <button id="make">Create my card</button>
+
+  <canvas id="card" width="1080" height="1080" aria-label="Greeting card"></canvas>
+
+  <div class="ad"><!-- [3] Native Banner --></div>
+
+  <a class="btn wa" id="wa" target="_blank" rel="noopener">Send it on WhatsApp</a>
+  <button id="save">Save card image</button>
+
+  <div class="ad"><!-- [4] Banner 300x250 --></div>
+
+  <a class="btn alt" id="smart" href="#" target="_blank" rel="noopener sponsored">Ad: see a sponsor offer</a>
+
+  <div class="ad"><!-- [5] Second 300x250 banner --></div>
+
+  <small>WishSpark is free and supported by ads. We do not store your name; it only appears in your share link. Our ad partners may use cookies.</small>
+</main>
+
+<script>
+const SMARTLINK = "";   // [6] PASTE your Smartlink between the quotes
+
+const $ = id => document.getElementById(id);
+const c = $("card"), x = c.getContext("2d");
+const from = (new URLSearchParams(location.search).get("n") || "").slice(0,22);
+
+if (SMARTLINK) $("smart").href = SMARTLINK; else $("smart").style.display = "none";
+
+function text(t, y, size, color, font="Lilita One"){
+  x.font = `${font==="Nunito"?800:400} ${size}px "${font}"`;
+  x.fillStyle = color; x.fillText(t, 540, y, 960);
+}
+function draw(name){
+  x.textAlign = "center";
+  x.fillStyle = "#2b2060"; x.fillRect(0,0,1080,1080);
+  const colors = ["#ffd166","#ff5d73","#7ee0ff","#4be38a"];
+  for (let i=0;i<140;i++){
+    x.fillStyle = colors[i%4];
+    const px=(i*197)%1080, py=(i*383)%1080;
+    if (py<230 || py>880){ x.beginPath(); x.arc(px,py,4+i%9,0,7); x.fill(); }
+  }
+  x.strokeStyle="#ffd166"; x.lineWidth=10; x.strokeRect(40,40,1000,1000);
+  text("Happy New Year", 300, 90, "#f7f3ff");
+  text("2027", 580, 300, "#ffd166");
+  text("May it bring you joy and success", 710, 50, "#f7f3ff", "Nunito");
+  text(name ? "Best wishes from" : "Your name goes here", 830, 42, "#bdb3e8", "Nunito");
+  if (name) text(name, 940, 90, "#ff5d73");
+  const url = location.origin + location.pathname + (name ? "?n=" + encodeURIComponent(name) : "");
+  $("wa").href = "https://wa.me/?text=" + encodeURIComponent("You got a 2027 wish 🎉 Open it here:\n" + url);
+}
+$("make").onclick = () => {
+  const n = $("name").value.trim();
+  if (!n) return $("name").focus();
+  draw(n); c.scrollIntoView({behavior:"smooth"});
+};
+$("save").onclick = () => {
+  const a = document.createElement("a");
+  a.download = "2027.png"; a.href = c.toDataURL(); a.click();
+};
+if (from) $("title").textContent = from + " sent you a wish. Now make yours!";
+
+const WISHES = ["2027 brings you great news ✨","That project you keep delaying will finally start 🚀","You will meet a wonderful friend 🤝","A beautiful trip may be waiting ✈️","You will learn a skill you are proud of 📚","Calm days and good health 🌿"];
+$("gift").onclick = () => {
+  $("luck").textContent = WISHES[Math.floor(Math.random()*WISHES.length)] + " (just for fun)";
+  $("gift").textContent = "🎁 Try another surprise";
+};
+
+function tick(){
+  let t = Math.max(0, new Date(2027,0,1) - new Date()) / 1000;
+  if (!t){ $("count").textContent = "🎉 Welcome 2027"; return; }
+  $("d").textContent = Math.floor(t/86400);
+  $("h").textContent = Math.floor(t/3600%24);
+  $("m").textContent = Math.floor(t/60%60);
+  $("s").textContent = Math.floor(t%60);
+  setTimeout(tick, 1000);
+}
+tick();
+draw(from);
+Promise.all([document.fonts.load("90px 'Lilita One'"), document.fonts.load("800 50px Nunito")])
+  .then(() => draw($("name").value.trim() || from));
+</script>
+
+<!-- [7] PASTE Social Bar code here -->
+</body>
+</html>
